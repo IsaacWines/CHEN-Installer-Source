@@ -1,7 +1,7 @@
-# ArcGIS Pro, Steam and Spectre system tools
+# ArcGIS Pro, Steam, and System Control Tools
 
 These catalog entries work with the existing CHEN GUI: Refresh the list, check
-the desired installer, and click Install. Each script uses the `common.ps1` helper
+the desired installer, and click **Install Selected**. Each script uses the `common.ps1` helper
 that CHEN already downloads beside PowerShell scripts. No GUI rebuild is needed.
 
 ## Requirements
@@ -83,12 +83,10 @@ are handled by Valve's installer; no custom location is forced.
 .\powershell\steam_installer.ps1
 ```
 
-## System control for the Spectre 15-eb0xxx
+## System Control Tools
 
 **System Control Tools (ParkControl + HWiNFO)** opens a two-tool checklist. Choose
-both or either individually. This entry targets native Intel/AMD x64 Windows,
-including the user's Spectre; no compatible ARM64 ParkControl package is offered
-by this catalog.
+both tools or either one. This entry targets native x64 Windows.
 
 - **ParkControl** (`BitSum.ParkControl`) provides Windows power-plan and CPU power
   controls. Free features and optional paid Pro features remain the publisher's
@@ -105,17 +103,8 @@ by this catalog.
 .\powershell\system_control_installer.ps1 -NoUI -Tools HWiNFO
 ```
 
-The installer does not apply power presets, disable CPU parking/turbo, undervolt,
-write embedded-controller registers, remove HP components, or add CHEN startup
-tasks. Publisher installation defaults remain publisher-controlled. Open the
-tools afterward and choose settings that suit the machine.
-
-This setup covers Windows power controls and monitoring. A full replacement for
-the Spectre 15-eb0xxx's HP Command Center thermal profiles has not been verified.
-Fan Control's official FAQ says most laptops do not expose compatible fans;
-OmenMon targets supported HP Omen firmware. Neither establishes support for this
-Spectre model. HP-specific thermal/fan profile switching still needs a verified
-compatible controller such as HP Command Center. Firmware cooling remains active.
+The installer leaves power settings and hardware controls at their existing defaults.
+Open ParkControl or HWiNFO from Start after installation.
 
 ## Logs and exit codes
 
@@ -162,6 +151,4 @@ does not prove firmware controls or performance gains.
 - [Valve Steam download](https://store.steampowered.com/about/).
 - [Bitsum ParkControl](https://bitsum.com/parkcontrol/).
 - [HWiNFO downloads and license terms](https://www.hwinfo.com/download/).
-- [HP Command Center thermal profiles](https://support.hp.com/us-en/document/ish_9869095-9869168-16).
-- [Fan Control laptop FAQ](https://github.com/Rem0o/FanControl.Releases#faq) and [OmenMon scope](https://github.com/OmenMon/OmenMon).
 - [Microsoft WinGet commands](https://learn.microsoft.com/windows/package-manager/winget/install) and [exit codes](https://github.com/microsoft/winget-cli/blob/master/doc/windows/package-manager/winget/returnCodes.md).
