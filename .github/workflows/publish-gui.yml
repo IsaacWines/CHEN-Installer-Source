@@ -1,0 +1,74 @@
+name: Publish CHEN Installer GUI
+
+on:
+  push:
+    branches:
+      - 'release/gui-v*'
+    paths:
+      - 'gui/**'
+      - '.github/workflows/publish-gui.yml'
+  pull_request:
+    paths:
+      - 'gui/**'
+      - '.github/workflows/publish-gui.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Build self-contained Windows x64 executable
+        shell: pwsh
+        run: |
+          dotnet publish gui/CHENInstaller.GUI/CHENInstaller.GUI.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=None -p:DebugSymbols=false -o artifacts/publish
+          if ($LASTEXITCODE -ne 0) { throw 'GUI build failed.' }
+          $exe = Get-Item artifacts/publish/CHENInstaller.GUI.exe -ErrorAction Stop
+          $hash = (Get-FileHash $exe.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+          Set-Content -Path artifacts/publish/CHENInstaller.GUI.exe.sha256 -Value "$hash  CHENInstaller.GUI.exe" -Encoding ascii
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chen-installer-win-x64
+          if-no-files-found: error
+          path: |
+            artifacts/publish/CHENInstaller.GUI.exe
+            artifacts/publish/CHENInstaller.GUI.exe.sha256
+
+  release:
+    if: github.event_name == 'push' && github.repository == 'IsaacWines/CHEN-Installer-Source'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: chen-installer-win-x64
+          path: dist
+      - name: Publish versioned installer
+        working-directory: dist
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          tag="${GITHUB_REF_NAME#release/}"
+          if [[ ! "$tag" =~ ^gui-v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Release branches must be named release/gui-vX.Y.Z."
+            exit 1
+          fi
+          sha256sum --check CHENInstaller.GUI.exe.sha256
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Release $tag already exists. Use a new version for a new build."
+            exit 1
+          fi
+          gh release create "$tag" CHENInstaller.GUI.exe CHENInstaller.GUI.exe.sha256 \
+            --target "$GITHUB_SHA" --title "CHEN Installer GUI ${tag#gui-v}" \
+            --notes "Self-contained Windows x64 build of the WinForms installer from this repository. The launcher downloads its catalog and installer scripts from the public source repository." --latest

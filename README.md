@@ -1,23 +1,36 @@
 # CHEN Installer Source
 
-Public script/config source for the CHEN Installer Tool.
+Public WinForms launcher, installer scripts, and configuration for the CHEN Installer Tool.
 
-This repository contains installer configuration files and PowerShell scripts used by the CHEN Installer GUI. The GUI reads installer metadata, downloads or runs the appropriate script, and reports progress through a simple progress-output format.
+[**Download CHEN Installer GUI for Windows x64**](https://github.com/IsaacWines/CHEN-Installer-Source/releases/latest/download/CHENInstaller.GUI.exe) · [Release notes and SHA-256](https://github.com/IsaacWines/CHEN-Installer-Source/releases/latest)
+
+This repository contains the launcher, installer configuration, and PowerShell scripts used by the CHEN Installer GUI. The GUI reads installer metadata, downloads or runs the appropriate script, and reports progress through a simple progress-output format.
 
 ## Quick Start
 
-1. Open the [CHEN Installer Tool](https://github.com/IsaacWines/CHEN-Installers) on Windows and click **Refresh**.
-2. Select the installer you want, then click **Install**.
+1. Download and run **CHENInstaller.GUI.exe** on Windows x64. The release includes the .NET runtime. Approve the administrator prompt if you intend to install software. Click **Refresh** to load the installer catalog.
+2. Check the installer you want, then click **Install Selected**.
 3. For **Craft App Suite + Optional Launcher**, choose individual apps and check **Also install ArtCraft Launcher (optional)** if you want the central app hub.
 4. Choose the Craft app install scope and click **Install selected**. Follow progress in the CHEN log.
 5. Open installed apps or **ArtCraft Launcher** from the Start menu in your normal desktop session.
 
 The GUI reads [installers.json](installers.json) from this repository's `main` branch and downloads the selected script. The Craft installer is available through Refresh without rebuilding the GUI. Requirements vary by installer; see the sections below.
 
+## Build the GUI
+
+The [WinForms project](gui/CHENInstaller.GUI/) is built with the **.NET 8 SDK** on Windows. From the repository root, run this PowerShell command to publish the same self-contained Windows x64 application:
+
+```powershell
+dotnet publish gui/CHENInstaller.GUI/CHENInstaller.GUI.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=None -p:DebugSymbols=false -o artifacts/publish
+```
+
+The executable is `artifacts/publish/CHENInstaller.GUI.exe`. The [GUI release workflow](.github/workflows/publish-gui.yml) builds the executable from the checked-in source and publishes it with a SHA-256 checksum. The GUI accepts a network share only at runtime when one is needed by a selected installer. Logs are written under `%LOCALAPPDATA%\CHENInstaller\Logs`.
+
 ## Repository Structure
 
 | Path | Contents |
 | --- | --- |
+| [gui/CHENInstaller.GUI/](gui/CHENInstaller.GUI/) | WinForms project, designer code, and application manifest. |
 | [installers.json](installers.json) | Installer names, script paths, arguments and availability in the GUI. |
 | [powershell/](powershell/) | Installer scripts and shared helpers, including the self-contained Craft installer. |
 | [powershell/COMSOL/](powershell/COMSOL/) | COMSOL installer and setup configuration. |
